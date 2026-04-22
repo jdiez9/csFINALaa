@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Summary</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Order Summary</h1>
+        <p id="customerName"></p>
+        <p id="productName"></p>
+        <p id="quantity"></p>
+        <p id="totalAmount"></p>
+        <p id="pickupMethod"></p>
+        <p id="address"></p>
+        <div class="thank-you">Thank you for your order!</div>
+    </div>
+
+    <script>
+ 
+        const customerName = getCookie("customerName");
+        const variant = localStorage.getItem("variant");
+        const product = localStorage.getItem("product");
+        const quantity = localStorage.getItem("quantity");
+        const pickup = localStorage.getItem("pickup");
+        const address = localStorage.getItem("address");
+
+        document.getElementById("customerName").innerHTML = "Customer Name: " + customerName;
+        document.getElementById("productName").innerHTML = "Product Name: " + product;
+        document.getElementById("quantity").innerHTML = "Quantity: " + quantity;
+
+        if (variant === "value1") {
+            price = 80;
+        } else if (variant === "value2") {
+            price = 120;
+        }
+
+        const total = price * quantity;
+        document.getElementById("totalAmount").innerHTML = "Total Amount: PHP " + total;
+
+        document.getElementById("pickupMethod").innerHTML = "Pickup Method: " + pickup;
+
+        if (pickup === "Delivery") {
+            document.getElementById("address").innerHTML = "Address: " + address;
+        }
+
+        // Cookie function
+        function getCookie(name) {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                const crumbs = cookie.split('=');
+                if (crumbs[0] === name) {
+                    return crumbs[1];
+                }
+            }
+            return null;
+        }
+    </script>
+</body>
+</html>

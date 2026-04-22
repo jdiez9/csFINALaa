@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Matcha Latte Pre-Order</h2>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="value1">Small (PHP 80)</option>
+      <option value="value2">Medium (PHP 120)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value, maxAge) {
+    document.cookie = name + "=" + value + "; max-age=" + maxAge + "; path=/";
+  }
+
+  function getCookie(name) {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      const crumbs = cookie.split('=');
+      if (crumbs[0] === name) {
+        return crumbs[1];
+      }
+    }
+    return null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + "=; max-age=0; path=/";
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    const name = document.getElementById("name").value;
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value;
+    const terms = document.getElementById("terms").checked;
+
+    // Validation
+    if (name.trim() === "") {
+      document.getElementById("errorMsg").innerHTML = "Name is required.";
+      return false;
+    }
+    if (variant === "") {
+      document.getElementById("errorMsg").innerHTML = "Please select a product.";
+      return false;
+    }
+    if (quantity === "" || quantity <= 0) {
+      document.getElementById("errorMsg").innerHTML = "Please enter a valid quantity.";
+      return false;
+    }
+    if (pickup === "") {
+      document.getElementById("errorMsg").innerHTML = "Please select a pickup method.";
+      return false;
+    }
+    if (pickup === "Delivery" && address.trim() === "") {
+      document.getElementById("errorMsg").innerHTML = "Address is required for delivery.";
+      return false;
+    }
+    if (terms === false) {
+      document.getElementById("errorMsg").innerHTML = "You must accept the terms.";
+      return false;
+    }
+
+    localStorage.setItem("name", name);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+    localStorage.setItem("terms", "true");
+    setCookie("customerName", name, 2592000);
+
+    if (variant === "value1") {
+      localStorage.setItem("product", document.getElementById('variant').options[1].text);
+    } else if (variant === "value2") {
+      localStorage.setItem("product", document.getElementById('variant').options[2].text);
+    }
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  function loadPreviousOrder() {
+    const storedName = localStorage.getItem("name");
+    const storedVariant = localStorage.getItem("variant");
+    const storedQuantity = localStorage.getItem("quantity");
+    const storedPickup = localStorage.getItem("pickup");
+    const storedAddress = localStorage.getItem("address");
+    const storedTerms = localStorage.getItem("terms");
+
+    if (storedName === null || storedVariant === null || storedQuantity === null || storedPickup === null || storedAddress === null || storedTerms === null) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return;
+    }
+
+    document.getElementById("name").value = storedName;
+    document.getElementById("variant").value = storedVariant;
+    document.getElementById("quantity").value = storedQuantity;
+    document.getElementById("pickup").value = storedPickup;
+    document.getElementById("address").value = storedAddress;
+    document.getElementById("terms").checked = storedTerms;
+  }
+
+</script>
+
+</body>
+</html>
